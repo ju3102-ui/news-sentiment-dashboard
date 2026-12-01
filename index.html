@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<title>장전 뉴스심리 | 08:50 확정</title>
+<style>
+:root {
+  --ink:#17313d; --muted:#4d616e; --border:#dce4e9; --paper:#fff; --page:#f2f5f7;
+  --teal:#14666b; --purple:#6a4a8c; --copper:#ae4e24;
+  --positive:#a33b53; --negative:#325d91; --mixed:#3b6e67;
+  color:var(--ink); background:var(--page);
+  font-family:Inter,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box; }
+body { margin:0; }
+.wrap { width:min(1240px,calc(100% - 56px)); margin-inline:auto; }
+.masthead { color:#fff; background:#142e3c; }
+.masthead .wrap { min-height:104px; display:flex; align-items:center; justify-content:space-between; gap:14px 24px; padding-block:18px; }
+main { padding:22px 0 42px; }
+h1,h2,p { margin:0; }
+h1 { font-size:clamp(1.88rem,3.7vw,2.55rem); letter-spacing:-.045em; line-height:1.13; }
+h2 { font-size:1.21rem; letter-spacing:-.035em; }
+.snapshot { color:#dce9ef; font-size:.85rem; border:1px solid #577483; padding:8px 11px; border-radius:6px; white-space:nowrap; }
+.briefing { display:grid; grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr) minmax(0,1.55fr); gap:12px; }
+.metric,.trends>section,.articleSection { min-width:0; border:1px solid var(--border); border-radius:12px; background:var(--paper); }
+.metric { padding:16px 19px; }
+.metricLabel { color:var(--muted); font-size:.83rem; font-weight:700; margin-bottom:6px; }
+.scoreCard { background:#174953; color:#fff; border-color:#174953; }
+.scoreCard .metricLabel,.scoreCard .counts { color:#e0edef; }
+.score { display:flex; align-items:baseline; gap:6px; font-size:1.13rem; font-weight:700; }
+.score strong { font-size:clamp(2.65rem,5vw,3.65rem); line-height:1; letter-spacing:-.055em; }
+.counts { color:var(--muted); font-size:.84rem; padding-top:7px; line-height:1.55; word-break:keep-all; }
+.unit { font-size:1.85rem; font-weight:750; line-height:1.1; letter-spacing:-.03em; }
+.toneBar { display:flex; height:5px; margin-top:11px; overflow:hidden; border-radius:3px; }
+.toneBar span:nth-child(1) { background:var(--positive); }
+.toneBar span:nth-child(2) { background:var(--negative); }
+.toneBar span:nth-child(3) { background:var(--mixed); }
+.lead { display:inline-block; color:var(--ink); font-size:1.14rem; font-weight:750; line-height:1.4; text-decoration:none; word-break:keep-all; }
+.lead::after { content:" ↗"; display:inline; color:var(--teal); font-size:.85em; }
+#windowNote { padding:9px 2px 0; }
+.trends { display:grid; grid-template-columns:minmax(0,1.58fr) minmax(0,1fr); align-items:start; gap:14px; margin-top:18px; }
+.trends>section,.articleSection { padding:18px 20px; }
+.chart svg,#bubbles { display:block; width:100%; height:auto; margin:10px 0 0; }
+#bubbles { background:#f6f8fa; border-radius:8px; padding:8px; }
+.periodPicker { min-width:0; border:0; padding:0; margin:0; }
+.srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.rangeChoices { display:inline-grid; grid-template-columns:4.3em 4.3em 6.2em; font-size:.82rem; border:1px solid var(--border); background:#f2f5f7; border-radius:8px; margin-top:11px; padding:3px; }
+.rangeChoices label { text-align:center; padding:6px 4px; cursor:pointer; border-radius:5px; }
+.rangeChoices label:hover { background:#e4edf0; }
+#period1:checked~.rangeChoices [for="period1"],#period3:checked~.rangeChoices [for="period3"],#periodYtd:checked~.rangeChoices [for="periodYtd"] { background:#174953; color:white; font-weight:700; }
+#period1:focus-visible~.rangeChoices [for="period1"],#period3:focus-visible~.rangeChoices [for="period3"],#periodYtd:focus-visible~.rangeChoices [for="periodYtd"] { outline:2px solid #176c60; outline-offset:3px; }
+.rangePlot { display:none; margin:0; position:relative; }
+#period1:checked~#rangePlots [data-range="1m"],#period3:checked~#rangePlots [data-range="3m"],#periodYtd:checked~#rangePlots [data-range="ytd"] { display:block; }
+.chartHit { fill:transparent; cursor:crosshair; touch-action:pan-y; }
+.chartGuide { stroke:#687c88; stroke-dasharray:3 3; pointer-events:none; visibility:hidden; }
+.chartGuide.active { visibility:visible; }
+.chartTooltip { position:absolute; z-index:1; pointer-events:none; padding:8px 11px; border:1px solid #476471; border-radius:7px; background:#142e3c; color:#fff; font-size:.8rem; line-height:1.55; box-shadow:0 3px 10px #142e3c28; }
+.chartTooltip>* { display:block; white-space:nowrap; }
+.trendNotes { display:flex; flex-wrap:wrap; gap:3px 12px; border-top:1px solid var(--border); margin-top:7px; padding-top:8px; font-size:.78rem; }
+#historyMethod { margin-top:8px; font-size:.77rem; }
+.grid { stroke:#e4ebef; }
+.neutral { stroke:#7c959c; stroke-dasharray:4 4; }
+.axis { fill:var(--muted); font-size:15.5px; }
+.lastClose,.priceTicks { color:var(--purple); fill:var(--purple); }
+.replayLine { stroke:var(--teal); stroke-width:2.15; }
+.kospiLine { stroke:var(--purple); stroke-width:1.9; }
+.confirmedPoint,.plot-score { fill:var(--copper); }
+.plot-score { font-size:18px; font-weight:750; paint-order:stroke; stroke:white; stroke-width:3px; stroke-linejoin:round; }
+.legend { display:flex; flex-wrap:wrap; align-items:center; gap:7px 13px; color:var(--muted); font-size:.77rem; margin:8px 0; }
+.legend span::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--ink); margin-right:5px; }
+.legend .line::before { width:16px; height:2px; border-radius:0; vertical-align:middle; }
+.legend .dashed::before { width:16px; height:0; border:0; border-top:2px dashed var(--ink); border-radius:0; background:none; vertical-align:middle; }
+.bubble text { fill:white; text-anchor:middle; dominant-baseline:middle; font-weight:750; pointer-events:none; }
+.bubble:hover circle,.bubble:focus-visible circle,.bubble[aria-current=true] circle { stroke:var(--ink); stroke-width:3; }
+.bubble.dim { opacity:.48; }
+.articleSection { margin-top:14px; }
+.listHead,.pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.count { font-size:.83rem; font-weight:700; color:var(--teal); margin-left:6px; }
+table { margin-top:12px; border-collapse:collapse; width:100%; text-align:left; }
+th,td { padding:11px 10px; border-bottom:1px solid #e5ebee; font-size:.87rem; }
+th { background:#edf2f5; color:var(--muted); font-size:.77rem; }
+tbody tr:hover,tbody tr:focus-within { background:#f4f8fa; }
+.articleTime { white-space:nowrap; color:var(--muted); font-size:.79rem; }
+td a { color:var(--ink); font-weight:670; text-decoration:none; line-height:1.45; overflow-wrap:anywhere; }
+td a:hover,.lead:hover { color:var(--teal); text-decoration:underline; text-underline-offset:.18em; }
+.articleMeta { display:none; }
+select,button { background:white; color:inherit; border:1px solid #c9d6de; border-radius:6px; padding:7px 9px; font:inherit; max-width:100%; }
+button { min-width:34px; cursor:pointer; }
+button:disabled { opacity:.48; cursor:default; }
+:focus-visible { outline:2px solid #176c60; outline-offset:3px; }
+.pagination { justify-content:center; margin:12px 0; font-size:.86rem; }
+[hidden] { display:none !important; }
+@media (max-width:760px) {
+  .wrap { width:calc(100% - 28px); }
+  .masthead .wrap { min-height:0; padding-block:17px; flex-wrap:wrap; }
+  .snapshot { padding:6px 8px; }
+  main { padding-top:14px; }
+  .briefing { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:9px; }
+  .metric { padding:13px; }
+  .metric:last-child { grid-column:1/-1; }
+  .trends { grid-template-columns:1fr; gap:10px; margin-top:14px; }
+  .trends>section,.articleSection { padding:14px; }
+  .axis { font-size:19px; }
+  .chart svg { margin-top:4px; }
+  .articleSection { margin-top:10px; }
+  #topicSelect { width:100%; min-height:40px; font-size:.89rem; }
+  th,td { padding:9px 5px; }
+  .desktopCol { display:none; }
+  .articleMeta { display:block; color:var(--muted); font-size:.73rem; padding-top:3px; }
+}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+<h1>장전 뉴스심리</h1>
+<p class="snapshot"><time datetime="2026-12-01T08:50:00+09:00">2026.12.01 · 08:50</time> · 확정</p>
+</div></header>
+<main class="wrap">
+<section aria-label="08:50 장전 요약" class="briefing">
+<div class="metric scoreCard"><p class="metricLabel">오늘 아침 확정 점수</p><p class="score"><strong id="todayScore">100</strong>점</p><p class="counts">중립 100점 대비 +0점</p></div>
+<div class="metric"><p class="metricLabel">점수에 반영한 재료</p><p class="unit">12건</p><div aria-hidden="true" class="toneBar"><span style="flex-grow:2"></span><span style="flex-grow:2"></span><span style="flex-grow:8"></span></div><p class="counts">긍정 2건 · 부정 2건 · 중립·혼조 8건</p></div>
+<div class="metric"><p class="metricLabel">오늘 주목할 뉴스</p><a class="lead" href="https://www.mt.co.kr/stock/2026/12/01/2026113010564725681" id="leadArticle" rel="noopener noreferrer" target="_blank">금융당국·금융권, 증안펀드 확대 결정</a><p class="counts">전일 장중에 전해진 확대 결정과 후속 보도를 같은 재료로 집계했습니다.</p></div>
+</section><p class="counts" id="windowNote">LSEG 기사 158건 · 11/30 08:50 초과 ~ 12/01 08:50 포함(KST). 같은 사실을 보도한 기사는 점수에 한 번만 반영합니다.</p>
+<div class="trends">
+<section aria-labelledby="chartHeading" class="chart">
+<h2 id="chartHeading">장전 뉴스심리와 코스피</h2>
+<fieldset class="periodPicker">
+<legend class="srOnly">표시 기간</legend>
+<input checked="" class="srOnly" id="period1" name="period" type="radio"/>
+<input class="srOnly" id="period3" name="period" type="radio"/>
+<input class="srOnly" id="periodYtd" name="period" type="radio"/>
+<div class="rangeChoices"><label for="period1">1개월</label><label for="period3">3개월</label><label for="periodYtd">연초 이후</label></div>
+<div class="legend"><span class="line" style="--ink:var(--teal)">08:50 소급 점수 · 왼쪽</span><span style="--ink:var(--copper)">오늘 아침 확정</span><span class="dashed" style="--ink:var(--purple)">코스피 종가 · 오른쪽(pt)</span></div>
+<div id="rangePlots">
+<figure class="rangePlot" data-points='[["2026-11-02",90.9090909091,5859.08],["2026-11-03",81.25,5648.79],["2026-11-04",116.666666667,5683.8],["2026-11-05",94.1176470588,5383.8],["2026-11-06",9.09090909091,5059.69],["2026-11-09",115.384615385,5018.85],["2026-11-10",107.142857143,5239.13],["2026-11-11",28.5714285714,5375.36],["2026-11-12",83.3333333333,5342.73],["2026-11-13",61.5384615385,5290.53],["2026-11-16",52.0,5100.5],["2026-11-17",100.0,4968.48],["2026-11-18",109.090909091,5067.44],["2026-11-19",0.0,5137.89],["2026-11-20",81.8181818182,4869.96],["2026-11-23",83.8709677419,4708.54],["2026-11-24",82.6086956522,5006.03],["2026-11-25",76.9230769231,4697.51],["2026-11-26",100.0,4711.21],["2026-11-27",60.0,4915.68],["2026-11-30",115.384615385,5221.17],["2026-12-01",100.0,null]]' data-range="1m">
+<svg aria-label="2026-11-02 ~ 2026-12-01 · 08:50 장전 뉴스심리와 코스피 종가 · 아침 확정 100점" role="group" viewbox="0 0 566 258">
+<path class="grid" d="M46 22H506 M46 72H506 M46 172H506 M46 222H506" fill="none"></path>
+<path class="neutral" d="M46 122H506" fill="none"></path>
+<g class="axis" text-anchor="end">
+<text x="37" y="27">200</text>
+<text x="37" y="77">150</text>
+<text x="37" y="127">100</text>
+<text x="37" y="177">50</text>
+<text x="37" y="227">0</text>
+</g>
+<g class="axis priceTicks"><text x="515" y="227.00">4,500</text><text x="515" y="160.33">5,000</text><text x="515" y="93.67">5,500</text><text x="515" y="27.00">6,000</text></g>
+<path class="kospiLine" d="M46.00 40.79 L67.90 68.83 L89.81 64.16 L111.71 104.16 L133.62 147.37 L155.52 152.82 L177.43 123.45 L199.33 105.29 L221.24 109.64 L243.14 116.60 L265.05 141.93 L286.95 159.54 L308.86 146.34 L330.76 136.95 L352.67 172.67 L374.57 194.19 L396.48 154.53 L418.38 195.67 L440.29 193.84 L462.19 166.58 L484.10 125.84" fill="none" stroke="#754582" stroke-dasharray="6 3" stroke-linejoin="round" stroke-width="1.8"></path>
+<path class="replayLine" d="M46.00 131.09 L67.90 140.75 L89.81 105.33 L111.71 127.88 L133.62 212.91 L155.52 106.62 L177.43 114.86 L199.33 193.43 L221.24 138.67 L243.14 160.46 L265.05 170.00 L286.95 122.00 L308.86 112.91 L330.76 222.00 L352.67 140.18 L374.57 138.13 L396.48 139.39 L418.38 145.08 L440.29 122.00 L462.19 162.00 L484.10 106.62 L506.00 122.00" fill="none" stroke="#226b60" stroke-linejoin="round" stroke-width="1.6"></path>
+<circle class="confirmedPoint" cx="506" cy="122" fill="#d25728" r="5.5" stroke="white" stroke-width="1.2"></circle>
+<text class="plot-score confirmedLabel" text-anchor="end" x="506" y="105">100점</text>
+<g class="axis dateTicks" text-anchor="middle"><text x="46.00" y="247">11/02</text><text x="155.52" y="247">11/09</text><text x="265.05" y="247">11/16</text><text x="374.57" y="247">11/23</text><text x="506.00" y="247">12/01</text></g>
+<line aria-hidden="true" class="chartGuide" y1="22" y2="222"></line>
+<rect aria-label="날짜별 뉴스심리와 코스피 종가" aria-valuemax="22" aria-valuemin="1" aria-valuenow="1" class="chartHit" height="200" role="slider" tabindex="0" width="460" x="46" y="22"></rect>
+</svg>
+<div aria-hidden="true" class="chartTooltip" hidden=""><strong></strong><span></span><span></span></div>
+<figcaption class="counts trendNotes"><span class="historyPeriod">2026-11-02 ~ 2026-12-01 · 22거래일</span><span class="lastClose">코스피 11/30 종가 5,221.17pt · 오늘 종가 미반영</span></figcaption>
+</figure><figure class="rangePlot" data-points='[["2026-09-01",115.384615385,6835.8],["2026-09-02",157.142857143,6562.72],["2026-09-03",107.692307692,6579.48],["2026-09-04",133.333333333,6687.21],["2026-09-07",75.0,6995.39],["2026-09-08",116.666666667,6954.52],["2026-09-09",140.0,7051.64],["2026-09-10",125.0,7033.92],["2026-09-11",75.0,6909.91],["2026-09-14",133.333333333,6684.37],["2026-09-15",83.3333333333,6627.26],["2026-09-16",126.666666667,6717.97],["2026-09-17",85.7142857143,6715.41],["2026-09-18",100.0,6894.23],["2026-09-21",116.666666667,7007.72],["2026-09-22",114.285714286,7017.91],["2026-09-23",157.142857143,7080.92],["2026-09-28",144.0,6889.74],["2026-09-29",100.0,6870.81],["2026-09-30",133.333333333,6838.04],["2026-10-01",122.222222222,6971.35],["2026-10-02",123.529411765,7003.74],["2026-10-06",77.7777777778,6941.39],["2026-10-07",90.9090909091,6803.9],["2026-10-08",90.0,6625.93],["2026-10-12",88.8888888889,6384.24],["2026-10-13",73.3333333333,6035.35],["2026-10-14",81.8181818182,6008.81],["2026-10-15",50.0,5554.22],["2026-10-16",100.0,5668.05],["2026-10-19",100.0,5768.01],["2026-10-20",100.0,5552.74],["2026-10-21",125.0,5735.66],["2026-10-22",115.384615385,5533.77],["2026-10-23",120.0,5550.3],["2026-10-26",90.0,5469.47],["2026-10-27",93.3333333333,5638.34],["2026-10-28",106.666666667,6012.44],["2026-10-29",90.0,5937.66],["2026-10-30",22.2222222222,5730.74],["2026-11-02",90.9090909091,5859.08],["2026-11-03",81.25,5648.79],["2026-11-04",116.666666667,5683.8],["2026-11-05",94.1176470588,5383.8],["2026-11-06",9.09090909091,5059.69],["2026-11-09",115.384615385,5018.85],["2026-11-10",107.142857143,5239.13],["2026-11-11",28.5714285714,5375.36],["2026-11-12",83.3333333333,5342.73],["2026-11-13",61.5384615385,5290.53],["2026-11-16",52.0,5100.5],["2026-11-17",100.0,4968.48],["2026-11-18",109.090909091,5067.44],["2026-11-19",0.0,5137.89],["2026-11-20",81.8181818182,4869.96],["2026-11-23",83.8709677419,4708.54],["2026-11-24",82.6086956522,5006.03],["2026-11-25",76.9230769231,4697.51],["2026-11-26",100.0,4711.21],["2026-11-27",60.0,4915.68],["2026-11-30",115.384615385,5221.17],["2026-12-01",100.0,null]]' data-range="3m">
+<svg aria-label="2026-09-01 ~ 2026-12-01 · 08:50 장전 뉴스심리와 코스피 종가 · 아침 확정 100점" role="group" viewbox="0 0 566 258">
+<path class="grid" d="M46 22H506 M46 72H506 M46 172H506 M46 222H506" fill="none"></path>
+<path class="neutral" d="M46 122H506" fill="none"></path>
+<g class="axis" text-anchor="end">
+<text x="37" y="27">200</text>
+<text x="37" y="77">150</text>
+<text x="37" y="127">100</text>
+<text x="37" y="177">50</text>
+<text x="37" y="227">0</text>
+</g>
+<g class="axis priceTicks"><text x="515" y="227.00">4,000</text><text x="515" y="177.00">5,000</text><text x="515" y="127.00">6,000</text><text x="515" y="77.00">7,000</text><text x="515" y="27.00">8,000</text></g>
+<path class="kospiLine" d="M46.00 80.21 L53.54 93.86 L61.08 93.03 L68.62 87.64 L76.16 72.23 L83.70 74.27 L91.25 69.42 L98.79 70.30 L106.33 76.50 L113.87 87.78 L121.41 90.64 L128.95 86.10 L136.49 86.23 L144.03 77.29 L151.57 71.61 L159.11 71.10 L166.66 67.95 L174.20 77.51 L181.74 78.46 L189.28 80.10 L196.82 73.43 L204.36 71.81 L211.90 74.93 L219.44 81.81 L226.98 90.70 L234.52 102.79 L242.07 120.23 L249.61 121.56 L257.15 144.29 L264.69 138.60 L272.23 133.60 L279.77 144.36 L287.31 135.22 L294.85 145.31 L302.39 144.49 L309.93 148.53 L317.48 140.08 L325.02 121.38 L332.56 125.12 L340.10 135.46 L347.64 129.05 L355.18 139.56 L362.72 137.81 L370.26 152.81 L377.80 169.02 L385.34 171.06 L392.89 160.04 L400.43 153.23 L407.97 154.86 L415.51 157.47 L423.05 166.97 L430.59 173.58 L438.13 168.63 L445.67 165.11 L453.21 178.50 L460.75 186.57 L468.30 171.70 L475.84 187.12 L483.38 186.44 L490.92 176.22 L498.46 160.94" fill="none" stroke="#754582" stroke-dasharray="6 3" stroke-linejoin="round" stroke-width="1.8"></path>
+<path class="replayLine" d="M46.00 106.62 L53.54 64.86 L61.08 114.31 L68.62 88.67 L76.16 147.00 L83.70 105.33 L91.25 82.00 L98.79 97.00 L106.33 147.00 L113.87 88.67 L121.41 138.67 L128.95 95.33 L136.49 136.29 L144.03 122.00 L151.57 105.33 L159.11 107.71 L166.66 64.86 L174.20 78.00 L181.74 122.00 L189.28 88.67 L196.82 99.78 L204.36 98.47 L211.90 144.22 L219.44 131.09 L226.98 132.00 L234.52 133.11 L242.07 148.67 L249.61 140.18 L257.15 172.00 L264.69 122.00 L272.23 122.00 L279.77 122.00 L287.31 97.00 L294.85 106.62 L302.39 102.00 L309.93 132.00 L317.48 128.67 L325.02 115.33 L332.56 132.00 L340.10 199.78 L347.64 131.09 L355.18 140.75 L362.72 105.33 L370.26 127.88 L377.80 212.91 L385.34 106.62 L392.89 114.86 L400.43 193.43 L407.97 138.67 L415.51 160.46 L423.05 170.00 L430.59 122.00 L438.13 112.91 L445.67 222.00 L453.21 140.18 L460.75 138.13 L468.30 139.39 L475.84 145.08 L483.38 122.00 L490.92 162.00 L498.46 106.62 L506.00 122.00" fill="none" stroke="#226b60" stroke-linejoin="round" stroke-width="1.6"></path>
+<circle class="confirmedPoint" cx="506" cy="122" fill="#d25728" r="5.5" stroke="white" stroke-width="1.2"></circle>
+<text class="plot-score confirmedLabel" text-anchor="end" x="506" y="105">100점</text>
+<g class="axis dateTicks" text-anchor="middle"><text x="46.00" y="247">09/01</text><text x="159.11" y="247">09/22</text><text x="272.23" y="247">10/19</text><text x="385.34" y="247">11/09</text><text x="506.00" y="247">12/01</text></g>
+<line aria-hidden="true" class="chartGuide" y1="22" y2="222"></line>
+<rect aria-label="날짜별 뉴스심리와 코스피 종가" aria-valuemax="62" aria-valuemin="1" aria-valuenow="1" class="chartHit" height="200" role="slider" tabindex="0" width="460" x="46" y="22"></rect>
+</svg>
+<div aria-hidden="true" class="chartTooltip" hidden=""><strong></strong><span></span><span></span></div>
+<figcaption class="counts trendNotes"><span class="historyPeriod">2026-09-01 ~ 2026-12-01 · 62거래일</span><span class="lastClose">코스피 11/30 종가 5,221.17pt · 오늘 종가 미반영</span></figcaption>
+</figure><figure class="rangePlot" data-points='[["2026-01-02",96.6666666667,4309.63],["2026-01-05",100.0,4457.52],["2026-01-06",161.538461538,4525.48],["2026-01-07",116.666666667,4551.06],["2026-01-08",83.3333333333,4552.37],["2026-01-09",120.0,4586.32],["2026-01-12",137.5,4624.79],["2026-01-13",83.3333333333,4692.64],["2026-01-14",125.0,4723.1],["2026-01-15",106.25,4797.55],["2026-01-16",85.7142857143,4840.74],["2026-01-19",81.25,4904.66],["2026-01-20",107.142857143,4885.75],["2026-01-21",93.3333333333,4909.93],["2026-01-22",120.0,4952.53],["2026-01-23",100.0,4990.07],["2026-01-26",88.4615384615,4949.59],["2026-01-27",109.090909091,5084.85],["2026-01-28",118.181818182,5170.81],["2026-01-29",100.0,5221.25],["2026-01-30",114.285714286,5224.36],["2026-02-02",100.0,4949.67],["2026-02-03",133.333333333,5288.08],["2026-02-04",54.5454545455,5371.1],["2026-02-05",57.1428571429,5163.57],["2026-02-06",100.0,5089.14],["2026-02-09",135.714285714,5298.04],["2026-02-10",177.777777778,5301.69],["2026-02-11",100.0,5354.49],["2026-02-12",188.888888889,5522.27],["2026-02-13",133.333333333,5507.01],["2026-02-19",111.111111111,5677.25],["2026-02-20",138.461538462,5808.53],["2026-02-23",94.1176470588,5846.09],["2026-02-24",78.5714285714,5969.64],["2026-02-25",200.0,6083.86],["2026-02-26",136.363636364,6307.27],["2026-02-27",76.9230769231,6244.13],["2026-03-03",92.3076923077,5791.91],["2026-03-04",75.0,5093.54],["2026-03-05",116.666666667,5583.9],["2026-03-06",92.8571428571,5584.87],["2026-03-09",100.0,5251.87],["2026-03-10",92.8571428571,5532.59],["2026-03-11",163.636363636,5609.95],["2026-03-12",88.8888888889,5583.25],["2026-03-13",58.3333333333,5487.24],["2026-03-16",53.8461538462,5549.85],["2026-03-17",84.6153846154,5640.48],["2026-03-18",150.0,5925.03],["2026-03-19",71.4285714286,5763.22],["2026-03-20",136.363636364,5781.2],["2026-03-23",111.764705882,5405.75],["2026-03-24",127.272727273,5553.92],["2026-03-25",122.222222222,5642.21],["2026-03-26",80.0,5460.46],["2026-03-27",57.1428571429,5438.87],["2026-03-30",50.0,5277.3],["2026-03-31",66.6666666667,5052.46],["2026-04-01",116.666666667,5478.7],["2026-04-02",100.0,5234.05],["2026-04-03",100.0,5377.3],["2026-04-06",86.6666666667,5450.33],["2026-04-07",114.285714286,5494.78],["2026-04-08",160.0,5872.34],["2026-04-09",111.111111111,5778.01],["2026-04-10",77.7777777778,5858.87],["2026-04-13",50.0,5808.62],["2026-04-14",114.285714286,5967.75],["2026-04-15",133.333333333,6091.39],["2026-04-16",146.666666667,6226.05],["2026-04-17",171.428571429,6191.92],["2026-04-20",113.333333333,6219.09],["2026-04-21",87.5,6388.47],["2026-04-22",100.0,6417.93],["2026-04-23",100.0,6475.81],["2026-04-24",90.9090909091,6475.63],["2026-04-27",133.333333333,6615.03],["2026-04-28",80.0,6641.02],["2026-04-29",80.0,6690.9],["2026-04-30",83.3333333333,6598.87],["2026-05-04",115.0,6936.99],["2026-05-06",100.0,7384.56],["2026-05-07",155.555555556,7490.05],["2026-05-08",87.5,7498.0],["2026-05-11",100.0,7822.24],["2026-05-12",93.3333333333,7643.15],["2026-05-13",111.111111111,7844.01],["2026-05-14",170.0,7981.41],["2026-05-15",145.454545455,7493.18],["2026-05-18",100.0,7516.04],["2026-05-19",116.666666667,7271.66],["2026-05-20",100.0,7208.95],["2026-05-21",200.0,7815.59],["2026-05-22",133.333333333,7847.71],["2026-05-26",62.5,8047.51],["2026-05-27",153.333333333,8228.7],["2026-05-28",133.333333333,8185.29],["2026-05-29",135.294117647,8476.15],["2026-06-01",85.7142857143,8788.38],["2026-06-02",81.8181818182,8801.49],["2026-06-04",110.0,8639.41],["2026-06-05",107.692307692,8160.59],["2026-06-08",83.3333333333,7484.41],["2026-06-09",89.4736842105,8096.93],["2026-06-10",80.0,7730.82],["2026-06-11",77.7777777778,7763.95],["2026-06-12",128.571428571,8123.62],["2026-06-15",107.407407407,8545.98],["2026-06-16",130.769230769,8726.6],["2026-06-17",88.8888888889,8864.24],["2026-06-18",110.0,9063.84],["2026-06-19",66.6666666667,9052.42],["2026-06-22",100.0,9114.55],["2026-06-23",150.0,8203.84],["2026-06-24",87.5,8471.02],["2026-06-25",100.0,8930.3],["2026-06-26",100.0,8411.21],["2026-06-29",88.8888888889,8394.65],["2026-06-30",108.333333333,8476.48],["2026-07-01",92.8571428571,8303.41],["2026-07-02",100.0,7648.09],["2026-07-03",112.5,8088.34],["2026-07-06",93.75,8051.33],["2026-07-07",100.0,7656.31],["2026-07-08",123.076923077,7246.79],["2026-07-09",158.333333333,7291.91],["2026-07-10",100.0,7475.94],["2026-07-13",100.0,6806.93],["2026-07-14",85.7142857143,6856.83],["2026-07-15",100.0,7284.41],["2026-07-16",64.2857142857,6820.6],["2026-07-20",82.6086956522,6516.27],["2026-07-21",116.666666667,6747.95],["2026-07-22",113.333333333,6797.7],["2026-07-23",170.0,7096.89],["2026-07-24",128.571428571,6690.62],["2026-07-27",111.111111111,6755.75],["2026-07-28",63.6363636364,6023.66],["2026-07-29",92.3076923077,5663.24],["2026-07-30",87.5,5593.56],["2026-07-31",175.0,6595.45],["2026-08-03",135.714285714,6257.45],["2026-08-04",100.0,6358.95],["2026-08-05",75.0,6598.26],["2026-08-06",150.0,6296.38],["2026-08-07",100.0,6258.77],["2026-08-10",110.526315789,6299.66],["2026-08-11",120.0,6345.53],["2026-08-12",109.090909091,6579.04],["2026-08-13",111.111111111,6813.34],["2026-08-14",112.5,6977.94],["2026-08-18",138.888888889,6869.83],["2026-08-19",25.0,6471.17],["2026-08-20",169.230769231,6852.58],["2026-08-21",122.222222222,6912.95],["2026-08-24",136.363636364,6696.96],["2026-08-25",112.5,6742.74],["2026-08-26",137.5,6808.21],["2026-08-27",60.0,6912.37],["2026-08-28",92.8571428571,6788.88],["2026-08-31",100.0,6820.02],["2026-09-01",115.384615385,6835.8],["2026-09-02",157.142857143,6562.72],["2026-09-03",107.692307692,6579.48],["2026-09-04",133.333333333,6687.21],["2026-09-07",75.0,6995.39],["2026-09-08",116.666666667,6954.52],["2026-09-09",140.0,7051.64],["2026-09-10",125.0,7033.92],["2026-09-11",75.0,6909.91],["2026-09-14",133.333333333,6684.37],["2026-09-15",83.3333333333,6627.26],["2026-09-16",126.666666667,6717.97],["2026-09-17",85.7142857143,6715.41],["2026-09-18",100.0,6894.23],["2026-09-21",116.666666667,7007.72],["2026-09-22",114.285714286,7017.91],["2026-09-23",157.142857143,7080.92],["2026-09-28",144.0,6889.74],["2026-09-29",100.0,6870.81],["2026-09-30",133.333333333,6838.04],["2026-10-01",122.222222222,6971.35],["2026-10-02",123.529411765,7003.74],["2026-10-06",77.7777777778,6941.39],["2026-10-07",90.9090909091,6803.9],["2026-10-08",90.0,6625.93],["2026-10-12",88.8888888889,6384.24],["2026-10-13",73.3333333333,6035.35],["2026-10-14",81.8181818182,6008.81],["2026-10-15",50.0,5554.22],["2026-10-16",100.0,5668.05],["2026-10-19",100.0,5768.01],["2026-10-20",100.0,5552.74],["2026-10-21",125.0,5735.66],["2026-10-22",115.384615385,5533.77],["2026-10-23",120.0,5550.3],["2026-10-26",90.0,5469.47],["2026-10-27",93.3333333333,5638.34],["2026-10-28",106.666666667,6012.44],["2026-10-29",90.0,5937.66],["2026-10-30",22.2222222222,5730.74],["2026-11-02",90.9090909091,5859.08],["2026-11-03",81.25,5648.79],["2026-11-04",116.666666667,5683.8],["2026-11-05",94.1176470588,5383.8],["2026-11-06",9.09090909091,5059.69],["2026-11-09",115.384615385,5018.85],["2026-11-10",107.142857143,5239.13],["2026-11-11",28.5714285714,5375.36],["2026-11-12",83.3333333333,5342.73],["2026-11-13",61.5384615385,5290.53],["2026-11-16",52.0,5100.5],["2026-11-17",100.0,4968.48],["2026-11-18",109.090909091,5067.44],["2026-11-19",0.0,5137.89],["2026-11-20",81.8181818182,4869.96],["2026-11-23",83.8709677419,4708.54],["2026-11-24",82.6086956522,5006.03],["2026-11-25",76.9230769231,4697.51],["2026-11-26",100.0,4711.21],["2026-11-27",60.0,4915.68],["2026-11-30",115.384615385,5221.17],["2026-12-01",100.0,null]]' data-range="ytd">
+<svg aria-label="2026-01-02 ~ 2026-12-01 · 08:50 장전 뉴스심리와 코스피 종가 · 아침 확정 100점" role="group" viewbox="0 0 566 258">
+<path class="grid" d="M46 22H506 M46 72H506 M46 172H506 M46 222H506" fill="none"></path>
+<path class="neutral" d="M46 122H506" fill="none"></path>
+<g class="axis" text-anchor="end">
+<text x="37" y="27">200</text>
+<text x="37" y="77">150</text>
+<text x="37" y="127">100</text>
+<text x="37" y="177">50</text>
+<text x="37" y="227">0</text>
+</g>
+<g class="axis priceTicks"><text x="515" y="227.00">4,000</text><text x="515" y="160.33">6,000</text><text x="515" y="93.67">8,000</text><text x="515" y="27.00">10,000</text></g>
+<path class="kospiLine" d="M46.00 211.68 L48.06 206.75 L50.13 204.48 L52.19 203.63 L54.25 203.59 L56.31 202.46 L58.38 201.17 L60.44 198.91 L62.50 197.90 L64.57 195.41 L66.63 193.98 L68.69 191.84 L70.75 192.47 L72.82 191.67 L74.88 190.25 L76.94 189.00 L79.00 190.35 L81.07 185.84 L83.13 182.97 L85.19 181.29 L87.26 181.19 L89.32 190.34 L91.38 179.06 L93.44 176.30 L95.51 183.21 L97.57 185.70 L99.63 178.73 L101.70 178.61 L103.76 176.85 L105.82 171.26 L107.88 171.77 L109.95 166.09 L112.01 161.72 L114.07 160.46 L116.13 156.35 L118.20 152.54 L120.26 145.09 L122.32 147.20 L124.39 162.27 L126.45 185.55 L128.51 169.20 L130.57 169.17 L132.64 180.27 L134.70 170.91 L136.76 168.34 L138.83 169.23 L140.89 172.43 L142.95 170.34 L145.01 167.32 L147.08 157.83 L149.14 163.23 L151.20 162.63 L153.26 175.14 L155.33 170.20 L157.39 167.26 L159.45 173.32 L161.52 174.04 L163.58 179.42 L165.64 186.92 L167.70 172.71 L169.77 180.87 L171.83 176.09 L173.89 173.66 L175.96 172.17 L178.02 159.59 L180.08 162.73 L182.14 160.04 L184.21 161.71 L186.27 156.41 L188.33 152.29 L190.39 147.80 L192.46 148.94 L194.52 148.03 L196.58 142.38 L198.65 141.40 L200.71 139.47 L202.77 139.48 L204.83 134.83 L206.90 133.97 L208.96 132.30 L211.02 135.37 L213.09 124.10 L215.15 109.18 L217.21 105.67 L219.27 105.40 L221.34 94.59 L223.40 100.56 L225.46 93.87 L227.52 89.29 L229.59 105.56 L231.65 104.80 L233.71 112.94 L235.78 115.04 L237.84 94.81 L239.90 93.74 L241.96 87.08 L244.03 81.04 L246.09 82.49 L248.15 72.79 L250.22 62.39 L252.28 61.95 L254.34 67.35 L256.40 83.31 L258.47 105.85 L260.53 85.44 L262.59 97.64 L264.65 96.54 L266.72 84.55 L268.78 70.47 L270.84 64.45 L272.91 59.86 L274.97 53.21 L277.03 53.59 L279.09 51.52 L281.16 81.87 L283.22 72.97 L285.28 57.66 L287.35 74.96 L289.41 75.51 L291.47 72.78 L293.53 78.55 L295.60 100.40 L297.66 85.72 L299.72 86.96 L301.78 100.12 L303.85 113.77 L305.91 112.27 L307.97 106.14 L310.04 128.44 L312.10 126.77 L314.16 112.52 L316.22 127.98 L318.29 138.12 L320.35 130.40 L322.41 128.74 L324.48 118.77 L326.54 132.31 L328.60 130.14 L330.66 154.54 L332.73 166.56 L334.79 168.88 L336.85 135.49 L338.91 146.75 L340.98 143.37 L343.04 135.39 L345.10 145.45 L347.17 146.71 L349.23 145.34 L351.29 143.82 L353.35 136.03 L355.42 128.22 L357.48 122.74 L359.54 126.34 L361.61 139.63 L363.67 126.91 L365.73 124.90 L367.79 132.10 L369.86 130.58 L371.92 128.39 L373.98 124.92 L376.04 129.04 L378.11 128.00 L380.17 127.47 L382.23 136.58 L384.30 136.02 L386.36 132.43 L388.42 122.15 L390.48 123.52 L392.55 120.28 L394.61 120.87 L396.67 125.00 L398.74 132.52 L400.80 134.42 L402.86 131.40 L404.92 131.49 L406.99 125.53 L409.05 121.74 L411.11 121.40 L413.17 119.30 L415.24 125.68 L417.30 126.31 L419.36 127.40 L421.43 122.95 L423.49 121.88 L425.55 123.95 L427.61 128.54 L429.68 134.47 L431.74 142.53 L433.80 154.15 L435.87 155.04 L437.93 170.19 L439.99 166.40 L442.05 163.07 L444.12 170.24 L446.18 164.14 L448.24 170.87 L450.30 170.32 L452.37 173.02 L454.43 167.39 L456.49 154.92 L458.56 157.41 L460.62 164.31 L462.68 160.03 L464.74 167.04 L466.81 165.87 L468.87 175.87 L470.93 186.68 L473.00 188.04 L475.06 180.70 L477.12 176.15 L479.18 177.24 L481.25 178.98 L483.31 185.32 L485.37 189.72 L487.43 186.42 L489.50 184.07 L491.56 193.00 L493.62 198.38 L495.69 188.47 L497.75 198.75 L499.81 198.29 L501.87 191.48 L503.94 181.29" fill="none" stroke="#754582" stroke-dasharray="6 3" stroke-linejoin="round" stroke-width="1.8"></path>
+<path class="replayLine" d="M46.00 125.33 L48.06 122.00 L50.13 60.46 L52.19 105.33 L54.25 138.67 L56.31 102.00 L58.38 84.50 L60.44 138.67 L62.50 97.00 L64.57 115.75 L66.63 136.29 L68.69 140.75 L70.75 114.86 L72.82 128.67 L74.88 102.00 L76.94 122.00 L79.00 133.54 L81.07 112.91 L83.13 103.82 L85.19 122.00 L87.26 107.71 L89.32 122.00 L91.38 88.67 L93.44 167.45 L95.51 164.86 L97.57 122.00 L99.63 86.29 L101.70 44.22 L103.76 122.00 L105.82 33.11 L107.88 88.67 L109.95 110.89 L112.01 83.54 L114.07 127.88 L116.13 143.43 L118.20 22.00 L120.26 85.64 L122.32 145.08 L124.39 129.69 L126.45 147.00 L128.51 105.33 L130.57 129.14 L132.64 122.00 L134.70 129.14 L136.76 58.36 L138.83 133.11 L140.89 163.67 L142.95 168.15 L145.01 137.38 L147.08 72.00 L149.14 150.57 L151.20 85.64 L153.26 110.24 L155.33 94.73 L157.39 99.78 L159.45 142.00 L161.52 164.86 L163.58 172.00 L165.64 155.33 L167.70 105.33 L169.77 122.00 L171.83 122.00 L173.89 135.33 L175.96 107.71 L178.02 62.00 L180.08 110.89 L182.14 144.22 L184.21 172.00 L186.27 107.71 L188.33 88.67 L190.39 75.33 L192.46 50.57 L194.52 108.67 L196.58 134.50 L198.65 122.00 L200.71 122.00 L202.77 131.09 L204.83 88.67 L206.90 142.00 L208.96 142.00 L211.02 138.67 L213.09 107.00 L215.15 122.00 L217.21 66.44 L219.27 134.50 L221.34 122.00 L223.40 128.67 L225.46 110.89 L227.52 52.00 L229.59 76.55 L231.65 122.00 L233.71 105.33 L235.78 122.00 L237.84 22.00 L239.90 88.67 L241.96 159.50 L244.03 68.67 L246.09 88.67 L248.15 86.71 L250.22 136.29 L252.28 140.18 L254.34 112.00 L256.40 114.31 L258.47 138.67 L260.53 132.53 L262.59 142.00 L264.65 144.22 L266.72 93.43 L268.78 114.59 L270.84 91.23 L272.91 133.11 L274.97 112.00 L277.03 155.33 L279.09 122.00 L281.16 72.00 L283.22 134.50 L285.28 122.00 L287.35 122.00 L289.41 133.11 L291.47 113.67 L293.53 129.14 L295.60 122.00 L297.66 109.50 L299.72 128.25 L301.78 122.00 L303.85 98.92 L305.91 63.67 L307.97 122.00 L310.04 122.00 L312.10 136.29 L314.16 122.00 L316.22 157.71 L318.29 139.39 L320.35 105.33 L322.41 108.67 L324.48 52.00 L326.54 93.43 L328.60 110.89 L330.66 158.36 L332.73 129.69 L334.79 134.50 L336.85 47.00 L338.91 86.29 L340.98 122.00 L343.04 147.00 L345.10 72.00 L347.17 122.00 L349.23 111.47 L351.29 102.00 L353.35 112.91 L355.42 110.89 L357.48 109.50 L359.54 83.11 L361.61 197.00 L363.67 52.77 L365.73 99.78 L367.79 85.64 L369.86 109.50 L371.92 84.50 L373.98 162.00 L376.04 129.14 L378.11 122.00 L380.17 106.62 L382.23 64.86 L384.30 114.31 L386.36 88.67 L388.42 147.00 L390.48 105.33 L392.55 82.00 L394.61 97.00 L396.67 147.00 L398.74 88.67 L400.80 138.67 L402.86 95.33 L404.92 136.29 L406.99 122.00 L409.05 105.33 L411.11 107.71 L413.17 64.86 L415.24 78.00 L417.30 122.00 L419.36 88.67 L421.43 99.78 L423.49 98.47 L425.55 144.22 L427.61 131.09 L429.68 132.00 L431.74 133.11 L433.80 148.67 L435.87 140.18 L437.93 172.00 L439.99 122.00 L442.05 122.00 L444.12 122.00 L446.18 97.00 L448.24 106.62 L450.30 102.00 L452.37 132.00 L454.43 128.67 L456.49 115.33 L458.56 132.00 L460.62 199.78 L462.68 131.09 L464.74 140.75 L466.81 105.33 L468.87 127.88 L470.93 212.91 L473.00 106.62 L475.06 114.86 L477.12 193.43 L479.18 138.67 L481.25 160.46 L483.31 170.00 L485.37 122.00 L487.43 112.91 L489.50 222.00 L491.56 140.18 L493.62 138.13 L495.69 139.39 L497.75 145.08 L499.81 122.00 L501.87 162.00 L503.94 106.62 L506.00 122.00" fill="none" stroke="#226b60" stroke-linejoin="round" stroke-width="1.6"></path>
+<circle class="confirmedPoint" cx="506" cy="122" fill="#d25728" r="5.5" stroke="white" stroke-width="1.2"></circle>
+<text class="plot-score confirmedLabel" text-anchor="end" x="506" y="105">100점</text>
+<g class="axis dateTicks" text-anchor="middle"><text x="46.00" y="247">01/02</text><text x="159.45" y="247">03/26</text><text x="274.97" y="247">06/18</text><text x="390.48" y="247">09/08</text><text x="506.00" y="247">12/01</text></g>
+<line aria-hidden="true" class="chartGuide" y1="22" y2="222"></line>
+<rect aria-label="날짜별 뉴스심리와 코스피 종가" aria-valuemax="224" aria-valuemin="1" aria-valuenow="1" class="chartHit" height="200" role="slider" tabindex="0" width="460" x="46" y="22"></rect>
+</svg>
+<div aria-hidden="true" class="chartTooltip" hidden=""><strong></strong><span></span><span></span></div>
+<figcaption class="counts trendNotes"><span class="historyPeriod">2026-01-02 ~ 2026-12-01 · 224거래일</span><span class="lastClose">코스피 11/30 종가 5,221.17pt · 오늘 종가 미반영</span></figcaption>
+</figure></div>
+</fieldset>
+<p class="counts" id="historyMethod">2026년 첫 거래일부터 직전 거래일 08:50 직후~당일 08:50 정각 기사로 재산출했습니다. 1월 2일~11월 30일 소급 구간은 기존 판독 근거와 추가 기사 규칙 판독을 사용했습니다.</p></section>
+<section aria-labelledby="bubbleHeading">
+<h2 id="bubbleHeading">오늘의 뉴스 버블</h2>
+<div class="legend"><span style="--ink:var(--positive)">긍정</span><span style="--ink:var(--negative)">부정</span><span style="--ink:var(--mixed)">중립·혼조</span></div>
+<svg aria-label="오늘 아침 이슈별 관련 기사" id="bubbles" role="group" viewbox="0 0 500 336"><a aria-label="한국 수출 전망·정책 · 중립·혼조 · 11건" class="bubble" data-topic="topic-1" href="#topic-1"><title>한국 수출 전망·정책 · 중립·혼조 · 11건</title><g transform="translate(247.801 110.107)"><circle fill="var(--mixed)" r="101.107"></circle><text font-size="21" y="-22.461779329868875">한국 수출</text><text font-size="21" y="0.21822067013112267">전망·정책</text><text font-size="16" y="51.5646132566648">11건</text></g></a><a aria-label="AI 수출 증가 고용 파급 제한 · 중립·혼조 · 3건" class="bubble" data-topic="topic-2" href="#topic-2"><title>AI 수출 증가 고용 파급 제한 · 중립·혼조 · 3건</title><g transform="translate(314.322 274.199)"><circle fill="var(--mixed)" r="52.801"></circle><text font-size="16.36845042267362" y="-14.647123055644073">AI 수출 증가</text><text font-size="16.36845042267362" y="3.030803400843438">고용 파급 제한</text><text font-size="14.78440683338263" y="26.92874101794693">3건</text></g></a><a aria-label="증안펀드 확대 결정 · 긍정 · 2건" class="bubble" data-topic="topic-3" href="#topic-3"><title>증안펀드 확대 결정 · 긍정 · 2건</title><g transform="translate(92.526 181.830)"><circle fill="var(--positive)" r="43.112"></circle><text font-size="13.364783805198007" y="-11.959325895361054">증안펀드</text><text font-size="13.364783805198007" y="2.4746406142527926">확대 결정</text><text font-size="12.071417630501427" y="21.987224969841883">2건</text></g></a><a aria-label="원화 엇갈린 수급 · 중립·혼조 · 2건" class="bubble" data-topic="topic-4" href="#topic-4"><title>원화 엇갈린 수급 · 중립·혼조 · 2건</title><g transform="translate(407.474 52.848)"><circle fill="var(--mixed)" r="43.112"></circle><text font-size="13.364783805198007" y="-11.959325895361054">원화</text><text font-size="13.364783805198007" y="2.4746406142527926">엇갈린 수급</text><text font-size="12.071417630501427" y="21.987224969841883">2건</text></g></a><a aria-label="미국 AI주 반등 · 긍정 · 1건" class="bubble" data-topic="topic-5" href="#topic-5"><title>미국 AI주 반등 · 긍정 · 1건</title><g transform="translate(186.387 260.154)"><circle fill="var(--positive)" r="30.485"></circle><text font-size="9.450329257747661" y="-8.456520439029681">미국 AI주</text><text font-size="9.450329257747661" y="1.7498351593377932">반등</text><text font-size="8.535781265062404" y="15.547315875649378">1건</text></g></a><a aria-label="주담대 금리 재산정 · 부정 · 1건" class="bubble" data-topic="topic-6" href="#topic-6"><title>주담대 금리 재산정 · 부정 · 1건</title><g transform="translate(93.874 59.374)"><circle fill="var(--negative)" r="30.485"></circle><text font-size="9.450329257747661" y="-8.456520439029681">주담대</text><text font-size="9.450329257747661" y="1.7498351593377932">금리 재산정</text><text font-size="8.535781265062404" y="15.547315875649378">1건</text></g></a><a aria-label="빚투 자금 위축 · 부정 · 1건" class="bubble" data-topic="topic-7" href="#topic-7"><title>빚투 자금 위축 · 부정 · 1건</title><g transform="translate(395.834 174.465)"><circle fill="var(--negative)" r="30.485"></circle><text font-size="9.450329257747661" y="-8.456520439029681">빚투 자금</text><text font-size="9.450329257747661" y="1.7498351593377932">위축</text><text font-size="8.535781265062404" y="15.547315875649378">1건</text></g></a></svg>
+<p class="counts">버블 크기: 관련 기사 수 · 판독점수의 반영 건수와는 별도</p>
+</section>
+</div>
+<section aria-labelledby="articleHeading" class="articleSection">
+<div class="listHead"><h2 id="articleHeading">오늘의 관련 기사<span aria-live="polite" class="count" id="newsCount">21건</span></h2>
+<select aria-label="기사 이슈 필터" hidden="" id="topicSelect"><option value="">전체 이슈</option><option value="topic-1">한국 수출 전망·정책 · 중립·혼조 · 11건</option><option value="topic-2">AI 수출 증가 고용 파급 제한 · 중립·혼조 · 3건</option><option value="topic-3">증안펀드 확대 결정 · 긍정 · 2건</option><option value="topic-4">원화 엇갈린 수급 · 중립·혼조 · 2건</option><option value="topic-5">미국 AI주 반등 · 긍정 · 1건</option><option value="topic-6">주담대 금리 재산정 · 부정 · 1건</option><option value="topic-7">빚투 자금 위축 · 부정 · 1건</option></select>
+</div>
+<table id="articles"><thead><tr><th scope="col">시각 (KST)</th><th scope="col">기사 제목</th><th class="desktopCol" scope="col">매체</th><th class="desktopCol" scope="col">이슈</th></tr></thead><tbody><tr data-topic="topic-1" id="topic-1"><td class="articleTime"><time datetime="2026-12-01T08:47:29.103000+09:00">12/01 08:47</time></td><td><a href="https://www.mk.co.kr/article/12222321" rel="noopener noreferrer" target="_blank">내년 수출 조선·반도체 쌍끌이…“수익성은 글쎄”</a><span class="articleMeta">매일경제 · 한국 수출 전망·정책</span></td><td class="desktopCol">매일경제</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-4" id="topic-4"><td class="articleTime"><time datetime="2026-12-01T08:37:59+09:00">12/01 08:37</time></td><td><a href="https://www.reuters.com/site-search/?query=BUZZ-USD%2FKRW+bobs+up+but+cherry-pickers+lurk%2C+eyeing+new+2-yr+low" rel="noopener noreferrer" target="_blank">BUZZ-USD/KRW bobs up but cherry-pickers lurk, eyeing new 2-yr low (기사 검색)</a><span class="articleMeta">로이터 · 원화 엇갈린 수급</span></td><td class="desktopCol">로이터</td><td class="desktopCol">원화 엇갈린 수급</td></tr><tr data-topic="topic-4"><td class="articleTime"><time datetime="2026-12-01T08:05:09.230000+09:00">12/01 08:05</time></td><td><a href="https://www.edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=01817126645674256" rel="noopener noreferrer" target="_blank">美 기술주 랠리에 환율 하락 압력…달러 저가매수 변수[외환브리핑]</a><span class="articleMeta">이데일리 · 원화 엇갈린 수급</span></td><td class="desktopCol">이데일리</td><td class="desktopCol">원화 엇갈린 수급</td></tr><tr data-topic="topic-7" id="topic-7"><td class="articleTime"><time datetime="2026-12-01T07:44:14.317000+09:00">12/01 07:44</time></td><td><a href="https://www.edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=03306246645650968" rel="noopener noreferrer" target="_blank">증시 급락에 식어가는 빚투 열기…신용잔고 1년來 최저</a><span class="articleMeta">이데일리 · 빚투 자금 위축</span></td><td class="desktopCol">이데일리</td><td class="desktopCol">빚투 자금 위축</td></tr><tr data-topic="topic-5" id="topic-5"><td class="articleTime"><time datetime="2026-12-01T06:10:10.649000+09:00">12/01 06:10</time></td><td><a href="https://www.edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=01407126645674256" rel="noopener noreferrer" target="_blank">[속보]美증시, AI주 반등 이어가며 상승 마감…나스닥 1.5%↑</a><span class="articleMeta">이데일리 · 미국 AI주 반등</span></td><td class="desktopCol">이데일리</td><td class="desktopCol">미국 AI주 반등</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-12-01T06:01:29.545000+09:00">12/01 06:01</time></td><td><a href="https://www.edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=01321846645674256" rel="noopener noreferrer" target="_blank">기업 10곳 중 8곳 “내년 수출 증가”…조선·반도체 쌍끌이</a><span class="articleMeta">이데일리 · 한국 수출 전망·정책</span></td><td class="desktopCol">이데일리</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-12-01T06:00:37.362000+09:00">12/01 06:00</time></td><td><a href="https://www.mt.co.kr/industry/2026/12/01/2026113012312425070" rel="noopener noreferrer" target="_blank">수출 1조 달러 돌파, 내년엔? 기업 82% "증가"…수익성은 '글쎄'</a><span class="articleMeta">머니투데이 · 한국 수출 전망·정책</span></td><td class="desktopCol">머니투데이</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-6" id="topic-6"><td class="articleTime"><time datetime="2026-12-01T05:38:09.074000+09:00">12/01 05:38</time></td><td><a href="https://www.fnnews.com/news/202611301841194576" rel="noopener noreferrer" target="_blank">주담대 2%대서 6%대로 뛰나...금리 재산정 앞둔 영끌족 '한숨'</a><span class="articleMeta">파이낸셜뉴스 · 주담대 금리 재산정</span></td><td class="desktopCol">파이낸셜뉴스</td><td class="desktopCol">주담대 금리 재산정</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-12-01T04:00:02.197000+09:00">12/01 04:00</time></td><td><a href="https://www.mt.co.kr/estate/2026/12/01/2026113019450544681" rel="noopener noreferrer" target="_blank">인천공항 국가 수출 기여도, 사상 첫 50% 돌파</a><span class="articleMeta">머니투데이 · 한국 수출 전망·정책</span></td><td class="desktopCol">머니투데이</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-2" id="topic-2"><td class="articleTime"><time datetime="2026-11-30T19:07:17.610000+09:00">11/30 19:07</time></td><td><a href="https://www.edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=02351766645650968" rel="noopener noreferrer" target="_blank">AI 수출 4배 늘었는데 일자리는 20% 증가에 그쳐</a><span class="articleMeta">이데일리 · AI 수출 증가 고용 파급 제한</span></td><td class="desktopCol">이데일리</td><td class="desktopCol">AI 수출 증가 고용 파급 제한</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-11-30T18:07:32.036000+09:00">11/30 18:07</time></td><td><a href="https://www.mt.co.kr/politics/2026/12/01/2026113015150291691" rel="noopener noreferrer" target="_blank">국내에서 만든 전기차도 세액공제…수출용 제외·공제액은 시행령에</a><span class="articleMeta">머니투데이 · 한국 수출 전망·정책</span></td><td class="desktopCol">머니투데이</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-2"><td class="articleTime"><time datetime="2026-11-30T17:16:38.611000+09:00">11/30 17:16</time></td><td><a href="https://www.mk.co.kr/article/12221689" rel="noopener noreferrer" target="_blank">반도체만 웃는 AI 호황…수출 4배 늘 때 일자리는 20% 증가에 그쳐</a><span class="articleMeta">매일경제 · AI 수출 증가 고용 파급 제한</span></td><td class="desktopCol">매일경제</td><td class="desktopCol">AI 수출 증가 고용 파급 제한</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-11-30T17:05:12.038000+09:00">11/30 17:05</time></td><td><a href="https://www.edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=03457126645650968" rel="noopener noreferrer" target="_blank">‘제2의 라면’ 찾는다…차세대 K푸드 수출 지원 60억→200억 추진</a><span class="articleMeta">이데일리 · 한국 수출 전망·정책</span></td><td class="desktopCol">이데일리</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-11-30T17:00:04.886000+09:00">11/30 17:00</time></td><td><a href="https://www.mt.co.kr/economy/2026/11/30/2026113014322516797" rel="noopener noreferrer" target="_blank">'제2의 라면' 키운다…K푸드 유망 품목 수출 지원 확대</a><span class="articleMeta">머니투데이 · 한국 수출 전망·정책</span></td><td class="desktopCol">머니투데이</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-11-30T16:44:31.276000+09:00">11/30 16:44</time></td><td><a href="https://www.edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=03371846645650968" rel="noopener noreferrer" target="_blank">인천공항, 올해 국가 수출액 1조달러 중 53% 이상 기여</a><span class="articleMeta">이데일리 · 한국 수출 전망·정책</span></td><td class="desktopCol">이데일리</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-11-30T16:00:40.142000+09:00">11/30 16:00</time></td><td><a href="https://www.reuters.com/site-search/?query=CHINA%27S+COMMERCE+MINISTRY%3A+ANNOUNCED+FINAL+RULING+ON+SUNSET+REVIEW+OF+ANTI-DUMPING+MEASURES+APPLICABLE+TO+IMPORTED+POLYPHENYLENE+SULFIDE+ORIGINATING+FROM+JAPAN%2C+THE+UNITED+STATES%2C+SOUTH+KOREA%2C+AND+MALAYSIA" rel="noopener noreferrer" target="_blank">CHINA'S COMMERCE MINISTRY: ANNOUNCED FINAL RULING ON SUNSET REVIEW OF ANTI-DUMPING MEASURES APPLICABLE TO IMPORTED POLYPHENYLENE SULFIDE ORIGINATING FROM JAPAN, THE UNITED STATES, SOUTH KOREA, AND MALAYSIA (기사 검색)</a><span class="articleMeta">로이터 · 한국 수출 전망·정책</span></td><td class="desktopCol">로이터</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-11-30T14:48:26.505000+09:00">11/30 14:48</time></td><td><a href="https://www.mt.co.kr/estate/2026/12/01/2026113014185664095" rel="noopener noreferrer" target="_blank">수출 '1조달러' 시대…수출액 57%가 인천공항 거쳤다</a><span class="articleMeta">머니투데이 · 한국 수출 전망·정책</span></td><td class="desktopCol">머니투데이</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-2"><td class="articleTime"><time datetime="2026-11-30T13:57:29.758000+09:00">11/30 13:57</time></td><td><a href="https://www.mt.co.kr/economy/2026/11/30/2026113013402937342" rel="noopener noreferrer" target="_blank">'집중형 호황' 거론한 한은…"AI 수출 4배 늘었지만 일자리 효과 제한적"</a><span class="articleMeta">머니투데이 · AI 수출 증가 고용 파급 제한</span></td><td class="desktopCol">머니투데이</td><td class="desktopCol">AI 수출 증가 고용 파급 제한</td></tr><tr data-topic="topic-1"><td class="articleTime"><time datetime="2026-11-30T11:45:03.931000+09:00">11/30 11:45</time></td><td><a href="https://www.mt.co.kr/policy/2026/11/30/2026113011094040765" rel="noopener noreferrer" target="_blank">관세청, '온라인 수출 아카데미' 개설…수출초보 소상공인·기업 지원</a><span class="articleMeta">머니투데이 · 한국 수출 전망·정책</span></td><td class="desktopCol">머니투데이</td><td class="desktopCol">한국 수출 전망·정책</td></tr><tr data-topic="topic-3" id="topic-3"><td class="articleTime"><time datetime="2026-11-30T11:41:05.851000+09:00">11/30 11:41</time></td><td><a href="https://www.mt.co.kr/stock/2026/12/01/2026113010564725681" rel="noopener noreferrer" target="_blank">증시 방어 '20조 실탄' 쏘나…금융당국·금융권 증안펀드 확대키로</a><span class="articleMeta">머니투데이 · 증안펀드 확대 결정</span></td><td class="desktopCol">머니투데이</td><td class="desktopCol">증안펀드 확대 결정</td></tr><tr data-topic="topic-3"><td class="articleTime"><time datetime="2026-11-30T10:54:31.891000+09:00">11/30 10:54</time></td><td><a href="https://www.reuters.com/site-search/?query=SOUTH+KOREA+TO+EXPAND+SECURITIES+MARKET+STABILISATION+FUND+-+FINANCIAL+REGULATOR" rel="noopener noreferrer" target="_blank">SOUTH KOREA TO EXPAND SECURITIES MARKET STABILISATION FUND - FINANCIAL REGULATOR (기사 검색)</a><span class="articleMeta">로이터 · 증안펀드 확대 결정</span></td><td class="desktopCol">로이터</td><td class="desktopCol">증안펀드 확대 결정</td></tr></tbody></table>
+<div class="pagination" hidden="" id="pagination"><button aria-label="이전 기사" id="prev">‹</button><span id="pageNumber"></span><button aria-label="다음 기사" id="next">›</button></div>
+</section>
+</main>
+<script>
+const scoreFormat = new Intl.NumberFormat('ko-KR', {minimumFractionDigits:1, maximumFractionDigits:2});
+const closeFormat = new Intl.NumberFormat('ko-KR', {minimumFractionDigits:2, maximumFractionDigits:2});
+for (const figure of document.querySelectorAll('.rangePlot[data-points]')) {
+  const points = JSON.parse(figure.dataset.points);
+  const svg = figure.querySelector('svg');
+  const hit = figure.querySelector('.chartHit');
+  const guide = figure.querySelector('.chartGuide');
+  const tooltip = figure.querySelector('.chartTooltip');
+  const [dateText, scoreText, closeText] = tooltip.children;
+  const left = hit.x.baseVal.value, width = hit.width.baseVal.value;
+  let index = 0;
+  function show(position) {
+    index = Math.max(0, Math.min(points.length - 1, position));
+    const [date, score, close] = points[index];
+    const x = left + width * index / Math.max(1, points.length - 1);
+    guide.setAttribute('x1', x);
+    guide.setAttribute('x2', x);
+    guide.classList.add('active');
+    dateText.textContent = date;
+    scoreText.textContent = '뉴스심리 ' + (score === null ? '자료 없음' : scoreFormat.format(score) + '점');
+    closeText.textContent = '코스피 ' + (close === null ? '종가 미확정' : closeFormat.format(close) + 'pt');
+    hit.setAttribute('aria-valuenow', index + 1);
+    hit.setAttribute('aria-valuetext', [date, scoreText.textContent, closeText.textContent].join(', '));
+    tooltip.hidden = false;
+    const target = new DOMPoint(x, hit.y.baseVal.value).matrixTransform(svg.getScreenCTM());
+    const bounds = figure.getBoundingClientRect();
+    const offset = target.x - bounds.left;
+    const tooltipWidth = tooltip.offsetWidth;
+    const idealLeft = offset < bounds.width / 2 ? offset + 9 : offset - tooltipWidth - 9;
+    tooltip.style.left = Math.max(0, Math.min(bounds.width - tooltipWidth, idealLeft)) + 'px';
+    tooltip.style.top = Math.max(0, target.y - bounds.top + 3) + 'px';
+  }
+  function hide() {
+    tooltip.hidden = true;
+    guide.classList.remove('active');
+  }
+  function selectPointer(event) {
+    const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    show(Math.round((local.x - left) / width * (points.length - 1)));
+  }
+  hit.addEventListener('pointermove', selectPointer);
+  hit.addEventListener('pointerdown', selectPointer);
+  hit.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && document.activeElement !== hit) hide();
+  });
+  hit.addEventListener('focus', () => show(index));
+  hit.addEventListener('blur', hide);
+  hit.addEventListener('keydown', event => {
+    const positions = {ArrowLeft:index-1, ArrowRight:index+1, Home:0, End:points.length-1};
+    if (event.key === 'Escape') hide();
+    if (!Object.hasOwn(positions, event.key)) return;
+    event.preventDefault();
+    show(positions[event.key]);
+  });
+}
+
+const filter=document.getElementById('topicSelect');
+const rows=Array.from(document.querySelectorAll('#articles tbody tr'));
+const bubbles=Array.from(document.querySelectorAll('#bubbles .bubble'));
+const pager=document.getElementById('pagination');
+const prev=document.getElementById('prev'), next=document.getElementById('next');
+const pageSize=7;
+let page=0;
+function renderArticles() {
+  const topic=filter.value, matches=rows.filter(row=>!topic||topic===row.dataset.topic);
+  const shown=new Set(matches.slice(page*pageSize,(page+1)*pageSize));
+  for(const row of rows) row.hidden=!shown.has(row);
+  for(const bubble of bubbles) {
+    const selected=bubble.dataset.topic===topic;
+    bubble.classList.toggle('dim',!!topic&&!selected);
+    if(selected) bubble.setAttribute('aria-current','true');
+    else bubble.removeAttribute('aria-current');
+  }
+  document.getElementById('newsCount').textContent=matches.length+'건';
+  document.getElementById('pageNumber').textContent=(page+1)+' / '+Math.ceil(matches.length/pageSize);
+  pager.hidden=matches.length<=pageSize;
+  prev.disabled=page===0;
+  next.disabled=(page+1)*pageSize>=matches.length;
+}
+filter.hidden=false;
+filter.addEventListener('change',()=>{page=0;renderArticles();});
+for(const bubble of bubbles) bubble.addEventListener('click',event=>{
+  event.preventDefault();
+  filter.value=filter.value===bubble.dataset.topic?'':bubble.dataset.topic;
+  page=0;
+  renderArticles();
+});
+prev.addEventListener('click',()=>{page--;renderArticles();});
+next.addEventListener('click',()=>{page++;renderArticles();});
+renderArticles();
+</script>
+</body>
+</html>
